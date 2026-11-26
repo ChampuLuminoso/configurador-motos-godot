@@ -1,0 +1,164 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/gamification/coupon_game.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/components/navigation/button_nav.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://src/assets/textures/escenario/taller_fondo_cemento.png" id="3"]
+[ext_resource type="Texture2D" path="res://src/assets/textures/cinta/cinta_tile.png" id="4"]
+[ext_resource type="PackedScene" path="res://src/scenes/gamification/basket.tscn" id="5"]
+
+[node name="CouponGame" type="Node2D"]
+script = ExtResource("1")
+target_aciertos = 10
+max_errores = 5
+coupon_value = 50000
+coupon_minimum_value = 300000
+spawn_interval = 1.4
+belt_speed = 140.0
+belt_y = 214.0
+
+[node name="Fondo" type="Sprite2D" parent="."]
+z_index = -2
+position = Vector2(576, 324)
+texture = ExtResource("3")
+
+[node name="CintaVisual" type="TextureRect" parent="."]
+layout_mode = 0
+position = Vector2(0, 250)
+size = Vector2(1152, 36)
+texture = ExtResource("4")
+stretch_mode = 1
+mouse_filter = 2
+
+[node name="SpawnTimer" type="Timer" parent="."]
+one_shot = false
+
+[node name="BasketMotor" parent="." instance=ExtResource("5")]
+position = Vector2(200, 560)
+zone_id = "motor"
+
+[node name="Titulo" parent="BasketMotor" index="2"]
+text = "Motor"
+
+[node name="Subtitulo" parent="BasketMotor" index="3"]
+text = "Filtro de aceite, bujía"
+
+[node name="BasketTransmision" parent="." instance=ExtResource("5")]
+position = Vector2(576, 560)
+zone_id = "transmision"
+
+[node name="Titulo" parent="BasketTransmision" index="2"]
+text = "Transmisión"
+
+[node name="Subtitulo" parent="BasketTransmision" index="3"]
+text = "Piñón, cadena"
+
+[node name="BasketDescarte" parent="." instance=ExtResource("5")]
+position = Vector2(952, 560)
+zone_id = "descarte"
+
+[node name="Titulo" parent="BasketDescarte" index="2"]
+text = "Descarte"
+
+[node name="Subtitulo" parent="BasketDescarte" index="3"]
+text = "Dañados y chatarra de taller"
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="BtnVolver" parent="CanvasLayer" instance=ExtResource("2")]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 180.0
+offset_bottom = 48.0
+text = "Salir del juego"
+target_scene = "res://src/scenes/coupon_event/coupon_event.tscn"
+discard_previous = true
+
+[node name="Instrucciones" type="Label" parent="CanvasLayer"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -460.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 84.0
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+autowrap_mode = 2
+text = "Haz clic en un repuesto de la cinta para tomarlo.
+Haz clic en la canasta correcta (abajo) para soltarlo."
+
+[node name="Marcador" type="Panel" parent="CanvasLayer"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 92.0
+offset_right = -16.0
+offset_bottom = 150.0
+grow_horizontal = 0
+
+[node name="MarcadorBox" type="VBoxContainer" parent="CanvasLayer/Marcador"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 192.0
+offset_bottom = 50.0
+theme_override_constants/separation = 4
+
+[node name="AciertosLabel" type="Label" parent="CanvasLayer/Marcador/MarcadorBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Aciertos: 0 / 10"
+
+[node name="ErroresLabel" type="Label" parent="CanvasLayer/Marcador/MarcadorBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Errores: 0 / 5"
+
+[node name="ResultPanel" type="Panel" parent="CanvasLayer"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -80.0
+offset_right = 180.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ResultLabel" type="Label" parent="CanvasLayer/ResultPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.35
+anchor_right = 0.5
+anchor_bottom = 0.35
+offset_left = -160.0
+offset_top = -20.0
+offset_right = 160.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Resultado"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnResultVolver" parent="CanvasLayer/ResultPanel" instance=ExtResource("2")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.7
+anchor_right = 0.5
+anchor_bottom = 0.7
+offset_left = -70.0
+offset_top = -16.0
+offset_right = 70.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Volver"
+target_scene = "res://src/scenes/coupon_event/coupon_event.tscn"
+discard_previous = true

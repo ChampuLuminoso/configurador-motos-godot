@@ -20,11 +20,13 @@ extends GdUnitTestSuite
 
 const GlobalManagerScript = preload("res://src/core/global_manager.gd")
 
-# Tipado explícito (no "var manager" a secas): así "manager.coupons = [...]"
-# es una asignación estáticamente tipada y GDScript puede convertir el
-# array literal a Array[Dictionary]. Sin el tipo, esa misma línea pasa
-# por el setter dinámico de Object y falla con "Invalid assignment of
-# property or key 'coupons' with value of type 'Array'".
+# Tipado explícito en "manager" (no "var manager" a secas) para tener
+# autocompletado y chequeo estático sobre sus métodos. Aun así, al
+# asignar un array literal "[...]" a una propiedad que internamente es
+# Array[Dictionary] (como "coupons"), Godot 4.7 no siempre lo convierte
+# solo — hay que forzar el tipo explícitamente con "as Array[Dictionary]"
+# en la asignación, o falla con "Invalid assignment of property or key
+# 'coupons' with value of type 'Array'".
 var manager: GlobalManagerScript
 
 func before_test() -> void:
@@ -37,7 +39,7 @@ func after_test() -> void:
 func test_returns_coupon_when_subtotal_is_sufficient() -> void:
 	manager.coupons = [
 		{"value": 2000, "minimum_purchase": 10000}
-	]
+	] as Array[Dictionary]
 	var result = manager.get_best_coupon(12000)
 	assert_object(result).is_equal({
 		"value": 2000,
@@ -48,7 +50,7 @@ func test_returns_coupon_when_subtotal_is_sufficient() -> void:
 func test_returns_empty_dictionary_when_no_coupon_is_valid() -> void:
 	manager.coupons = [
 		{"value": 2000, "minimum_purchase": 10000}
-	]
+	] as Array[Dictionary]
 	var result = manager.get_best_coupon(9999)
 	assert_bool(result.is_empty()).is_true()
 
@@ -57,7 +59,7 @@ func test_returns_coupon_with_highest_value() -> void:
 	manager.coupons = [
 		{"value": 1000, "minimum_purchase": 5000},
 		{"value": 3000, "minimum_purchase": 10000}
-	]
+	] as Array[Dictionary]
 	var result = manager.get_best_coupon(12000)
 	assert_object(result).is_equal({
 		"value": 3000,

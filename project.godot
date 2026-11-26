@@ -21,14 +21,14 @@ config/icon="uid://7fv2iv6v4278"
 EventBus="*res://src/core/event_bus.gd"
 GlobalManager="*res://src/core/global_manager.gd"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
+
 [display]
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
 
 [gui]
 
