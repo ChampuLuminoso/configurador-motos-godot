@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Música de ambiente tipo concesionario: Autoload `BackgroundMusic` (`src/core/background_music.gd`) que reproduce `src/assets/audio/ambiente_concesionario.ogg` en bucle, con entrada suave, desde que se abre la app
+
 ## [1.0.0] - 2026
 
 ### Added

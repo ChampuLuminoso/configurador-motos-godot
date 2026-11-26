@@ -25,6 +25,7 @@ src/
 ├── core/
 │   ├── event_bus.gd            <- Autoload "EventBus" (Observer/Singleton)
 │   ├── global_manager.gd       <- Autoload "GlobalManager"
+│   ├── background_music.gd     <- Autoload "BackgroundMusic" (música de ambiente)
 │   ├── main_app.tscn           <- Escena principal (orquestador)
 │   └── main_app.gd
 ├── scenes/
