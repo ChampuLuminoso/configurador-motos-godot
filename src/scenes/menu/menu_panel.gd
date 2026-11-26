@@ -4,7 +4,7 @@
 # que ya están configurados en la escena, no este script.
 extends Control
 
-@onready var btn_salir: Button = $VBoxMenu/BtnSalir
+@onready var btn_salir: Button = $Card/VBoxMenu/BtnSalir
 
 func _ready() -> void:
 	btn_salir.pressed.connect(_on_btn_salir_pressed)

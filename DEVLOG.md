@@ -493,3 +493,132 @@ a `before_test()`/`after_test()` en los dos archivos de prueba.
 Corregido en ambos archivos de `tests/`. Pendiente de que el estudiante
 vuelva a correr la suite completa en Godot para confirmar que las 7
 pruebas pasan en verde.
+
+## [2026-11-26] - Laboratorio 12: Shaders 2D (contorno + distorsión)
+
+Se adaptan los dos shaders de la guía (`pizza_outline.gdshader` y
+`pizza_heat.gdshader`, del proyecto de referencia Pizza Rush) al
+minijuego "Taller de Repuestos" (`belt_part.gd`/`belt_part.tscn`), que
+ya tenía un estado interactuable/sostenido equivalente al de la pizza.
+
+- `src/shaders/part_outline.gdshader` (nuevo): mismo algoritmo de
+  muestreo de 8 vecinos en el canal alfa que la guía. Se muestra en un
+  `Sprite2D` adicional (`OutlineSprite`) solo mientras el mouse está
+  sobre un repuesto que todavía se puede tomar (`mouse_over && !held`).
+- `src/shaders/part_wobble.gdshader` (nuevo): mismo algoritmo de
+  distorsión de UV con onda senoidal que `pizza_heat.gdshader`, mapeado
+  a una situación distinta porque este proyecto no tiene un estado de
+  "cocción": se activa mientras el jugador sostiene el repuesto con el
+  mouse (`held == true`), como un pequeño tembleque al cargarlo.
+- `belt_part.tscn`: se agregan ambos `ShaderMaterial` y el nodo
+  `OutlineSprite`.
+- `belt_part.gd`: se agregan `mouse_entered`/`mouse_exited` (señales
+  nativas de `Area2D`, ya disponibles porque `input_pickable = true`) y
+  un setter en `held` que llama a `_refresh_effects()`, que decide la
+  visibilidad del contorno y si el material de tembleque está asignado.
+  No requirió tocar `coupon_game.gd`: su línea existente `part.held =
+  true` ya dispara el refresco de efectos a través del setter.
+
+### Estado Final
+
+Sin ejecutar en un editor de Godot real (no disponible en este entorno
+de trabajo). Pendiente de que el estudiante abra el proyecto, verifique
+visualmente el contorno y el tembleque, y ajuste a gusto los parámetros
+expuestos de cada shader (`outline_color`, `outline_size`,
+`distortion_strength`, `wave_frequency`, `wave_speed`).
+
+## [2026-11-26] - Laboratorio 14: Pruebas unitarias parametrizadas
+
+La guía pide instalar GUT y usar `params=use_parameters(...)` sobre un
+ejemplo genérico (números primos). Como el proyecto ya tenía GdUnit4
+instalado y configurado desde el Laboratorio 10, se adapta el mismo
+ejercicio a la sintaxis de datos parametrizados propia de GdUnit4 (el
+parámetro especial `test_parameters`) en vez de agregar un segundo
+framework de pruebas.
+
+- `tests/test_coupon_game_zonas.gd` (nuevo): prueba
+  `CouponGame._zona_correcta(part: PartData) -> Zone`, una función real
+  del proyecto que decide a qué canasta va cada repuesto en el
+  minijuego "Taller de Repuestos", en vez del ejemplo genérico de la
+  guía. Dos funciones de prueba parametrizadas: una para repuestos
+  buenos (la zona depende del subsistema) y otra para repuestos dañados
+  o chatarra (siempre van a Descarte, sin importar el subsistema).
+  `CouponGame` se instancia con `.new()` sin agregarlo al árbol de
+  escenas, mismo patrón que las pruebas anteriores de la suite.
+
+### Estado Final
+
+Sin ejecutar en un editor de Godot real. Pendiente de que el estudiante
+corra la suite y confirme que las 5 filas parametrizadas (2 + 3) pasan
+en verde.
+
+## [2026-11-26] - Laboratorio 15: Persistencia completa de la configuración
+
+ADR-004 (Laboratorio 7) ya había agregado persistencia con
+`FileAccess`/`JSON` a `user://save_data.json`, pero solo para los
+cupones. Ver ADR-009 para el detalle de la decisión: se renombran
+`save_coupons()`/`load_coupons()` a `save_estado()`/`load_estado()` y
+se extiende el mismo archivo para guardar también `color_actual`,
+`accesorios_activos` y `moto_rines`.
+
+- `global_manager.gd`: `save_estado()` ahora se llama también desde
+  `_on_color_selected`, `_on_accessory_toggled` y `_on_rim_selected`
+  (antes solo se guardaba al ganar/usar un cupón). `load_estado()`
+  restaura la configuración completa en `_ready()` y recalcula
+  `precio_total`/`moto_rines_total` con los mismos métodos que ya
+  existían, en vez de guardar esos totales directamente.
+- No se agregó ningún botón ni atajo de teclado para guardar
+  manualmente: al ser un configurador de mouse sin bucle de juego por
+  frame, se optó por guardar automáticamente en cada cambio relevante
+  en vez de imitar el guardado atado a una tecla del ejemplo de la
+  guía.
+- Compatible con partidas guardadas por la versión anterior: si el JSON
+  no trae la clave `"configuracion"` (archivos viejos del Laboratorio
+  7), se ignora esa parte y los cupones se cargan igual que antes.
+
+### Estado Final
+
+Sin ejecutar en un editor de Godot real. Pendiente de que el estudiante
+confirme que, tras elegir color/accesorios/rines y cerrar el proyecto,
+al reabrirlo la moto se ve igual a como quedó.
+
+## [2026-11-26] - Laboratorios 13 y 16: sin cambios en el proyecto
+
+- **Laboratorio 13 (Debug):** ejercicio genérico sobre el uso del
+  depurador de Godot (breakpoints, inspección de variables en pausa,
+  `print_debug`/pila de llamadas) sin un entregable de código propio
+  del proyecto. No requiere cambios en `moto-configurador`.
+- **Laboratorio 16 (Exportación):** son pasos manuales en el editor de
+  Godot (Project > Export, instalar plantillas de exportación, generar
+  el ejecutable) que el estudiante debe hacer en su propia máquina con
+  el editor abierto. No hay script ni escena que cambiar para esto.
+
+## [2026-11-26] - Rediseño visual: menú, minijuego y configurador
+
+Problema detectado: el tema oscuro usa texto claro, pero el fondo del
+minijuego (taller turquesa y piso beige) es claro, así que las etiquetas
+de las canastas y el HUD se leían mal, y el HUD estaba sobrecargado
+(párrafo de instrucciones + marcador de texto + botón suelto).
+
+- `theme_industrial.tres`: tarjeta (`PanelContainer`), variaciones
+  `PrimaryButton`, `TitleLabel`, `HeadingLabel`, `MutedLabel`,
+  `TotalLabel`, `HudPanel`, `ChipPanel`, `DangerBar`, estilos de
+  `ProgressBar` y `HSeparator`, y estilo `hover_pressed` en los botones
+  de alternar.
+- Menú y pantalla previa del minijuego: tarjeta centrada con jerarquía
+  (título, subtítulo, botón principal destacado). La pantalla previa
+  ahora explica el juego en 3 pasos y muestra el premio.
+- Minijuego: barra superior única con Salir + barras de aciertos y
+  errores; una sola pista que cambia según el estado (tomar / soltar);
+  canastas con etiqueta sobre tarjeta oscura y color de acento por zona
+  (`title_text`, `subtitle_text`, `accent_color`), destello verde/rojo al
+  clasificar y panel de resultado con velo oscuro y título.
+- Configurador: tarjeta de fondo para el panel lateral, encabezados,
+  separadores, pista de rines más corta, total destacado y botón
+  "Continuar compra" como acción principal. No se cambiaron las rutas de
+  nodos que usa `configurator_panel.gd`.
+
+### Estado Final
+
+Sin ejecutar en un editor de Godot real. Pendiente de revisar visualmente
+(sobre todo posiciones y tamaños) y ajustar a gusto.

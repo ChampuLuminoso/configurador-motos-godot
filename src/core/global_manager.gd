@@ -40,11 +40,12 @@ func _ready() -> void:
 	EventBus.accessory_toggled.connect(_on_accessory_toggled)
 	EventBus.coupon_obtained.connect(_on_coupon_obtained)
 	EventBus.rim_selected.connect(_on_rim_selected)
-	load_coupons()
+	load_estado()
 
 func _on_color_selected(color_name: String) -> void:
 	color_actual = color_name
 	EventBus.color_changed.emit(color_actual)
+	save_estado()
 
 func _on_accessory_toggled(accessory_id: String, active: bool) -> void:
 	if not precios_accesorios.has(accessory_id):
@@ -58,6 +59,7 @@ func _on_accessory_toggled(accessory_id: String, active: bool) -> void:
 		accesorios_activos.erase(accessory_id)
 
 	_recalcular_total()
+	save_estado()
 
 func _recalcular_total() -> void:
 	var total: int = 0
@@ -77,6 +79,7 @@ func _on_rim_selected(rim_id: String, wheel: String) -> void:
 
 	moto_rines[wheel] = rim_id
 	_recalcular_rines_total()
+	save_estado()
 
 func _recalcular_rines_total() -> void:
 	var total: int = 0
@@ -96,7 +99,7 @@ func _recalcular_rines_total() -> void:
 func _on_coupon_obtained(coupon: Dictionary) -> void:
 	coupons.append(coupon)
 	print("GlobalManager: cupón recibido -> ", coupon)
-	save_coupons()
+	save_estado()
 
 func get_best_coupon(subtotal: int) -> Dictionary:
 	var best_coupon: Dictionary = {}
@@ -111,11 +114,24 @@ func get_best_coupon(subtotal: int) -> Dictionary:
 func remove_coupon(coupon: Dictionary) -> void:
 	if coupon in coupons:
 		coupons.erase(coupon)
-		save_coupons()
+		save_estado()
 
-# --- Persistencia (Laboratorio 7) ---
+# --- Persistencia (Laboratorio 7, ampliada en el Laboratorio 15) ---
+#
+# La Guía 15 pide guardar el estado del juego "en ciertos puntos
+# específicos" (no necesariamente cada frame). Como este proyecto no
+# tiene un personaje controlado por teclado sino un configurador manejado
+# con el mouse, esos "puntos específicos" son cada vez que el jugador
+# cambia algo relevante: elige color, activa/desactiva un accesorio,
+# elige un rin, o gana/usa un cupón. save_estado() se llama desde cada
+# uno de esos manejadores en vez de desde un _physics_process con teclas.
+#
+# Antes (Laboratorio 7) solo se guardaban los cupones. Ahora el mismo
+# archivo guarda también el resto de la configuración (color, accesorios
+# y rines), para que al reabrir el juego el jugador recupere la moto tal
+# como la dejó, no solo sus cupones.
 
-func save_coupons() -> void:
+func save_estado() -> void:
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
 		push_error("GlobalManager: no se pudo guardar en %s (error %s)" % [
@@ -123,11 +139,18 @@ func save_coupons() -> void:
 		])
 		return
 
-	var data: Dictionary = {"coupons": coupons}
+	var data: Dictionary = {
+		"coupons": coupons,
+		"configuracion": {
+			"color_actual": color_actual,
+			"accesorios_activos": accesorios_activos,
+			"moto_rines": moto_rines,
+		},
+	}
 	file.store_string(JSON.stringify(data))
 	file.close()
 
-func load_coupons() -> void:
+func load_estado() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return
 
@@ -142,11 +165,37 @@ func load_coupons() -> void:
 	file.close()
 
 	var parsed: Variant = JSON.parse_string(content)
-	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("coupons"):
+	if typeof(parsed) != TYPE_DICTIONARY:
 		push_warning("GlobalManager: save_data.json con formato inesperado, se ignora.")
 		return
 
-	coupons.clear()
-	for raw_coupon: Variant in parsed["coupons"]:
-		if typeof(raw_coupon) == TYPE_DICTIONARY:
-			coupons.append(raw_coupon as Dictionary)
+	if parsed.has("coupons"):
+		coupons.clear()
+		for raw_coupon: Variant in parsed["coupons"]:
+			if typeof(raw_coupon) == TYPE_DICTIONARY:
+				coupons.append(raw_coupon as Dictionary)
+
+	if parsed.has("configuracion") and typeof(parsed["configuracion"]) == TYPE_DICTIONARY:
+		var config: Dictionary = parsed["configuracion"]
+
+		if config.has("color_actual") and typeof(config["color_actual"]) == TYPE_STRING:
+			color_actual = config["color_actual"]
+
+		if config.has("accesorios_activos") and typeof(config["accesorios_activos"]) == TYPE_ARRAY:
+			accesorios_activos.clear()
+			for raw_accessory: Variant in config["accesorios_activos"]:
+				if typeof(raw_accessory) == TYPE_STRING:
+					accesorios_activos.append(raw_accessory)
+
+		if config.has("moto_rines") and typeof(config["moto_rines"]) == TYPE_DICTIONARY:
+			var raw_rines: Dictionary = config["moto_rines"]
+			for wheel: String in moto_rines.keys():
+				if raw_rines.has(wheel) and typeof(raw_rines[wheel]) == TYPE_STRING:
+					moto_rines[wheel] = raw_rines[wheel]
+
+		# El total de accesorios y rines no se guarda: se recalcula a
+		# partir de los datos restaurados, igual que cuando el jugador
+		# los cambia en vivo, para no arrastrar un precio_total guardado
+		# que quede desactualizado si cambian los precios del catálogo.
+		_recalcular_total()
+		_recalcular_rines_total()

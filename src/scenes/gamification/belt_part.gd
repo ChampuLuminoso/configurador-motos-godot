@@ -14,17 +14,38 @@ signal picked_up(part: BeltPart)
 signal left_belt(part: BeltPart)
 
 var part_data: PartData
-var held: bool = false
+var held: bool = false:
+	set(value):
+		held = value
+		_refresh_effects()
+
+# Laboratorio 12 — mouse_over se actualiza con las señales nativas de
+# Area2D (mouse_entered/mouse_exited, disponibles porque input_pickable
+# ya está activo) y controla si se muestra el contorno de interacción.
+var mouse_over: bool = false
 
 @export var speed: float = 140.0
 @export var despawn_x: float = 1220.0
 
 @onready var sprite: Sprite2D = $Sprite
+@onready var outline_sprite: Sprite2D = $OutlineSprite
+
+# Guarda el ShaderMaterial del "tembleque" definido en la escena, igual
+# que el patrón de pizza.gd con heat_material: se retira del sprite
+# mientras no se usa y se reasigna solo mientras held == true.
+var wobble_material: ShaderMaterial
 
 func _ready() -> void:
 	input_event.connect(_on_input_event)
+	mouse_entered.connect(_on_mouse_entered)
+	mouse_exited.connect(_on_mouse_exited)
+
+	wobble_material = sprite.material
+	sprite.material = null
+
 	if part_data != null:
 		_aplicar_part_data()
+	_refresh_effects()
 
 func _process(delta: float) -> void:
 	if held:
@@ -40,11 +61,34 @@ func set_part(data: PartData) -> void:
 		_aplicar_part_data()
 
 func _aplicar_part_data() -> void:
-	if sprite and part_data and part_data.texture:
-		sprite.texture = part_data.texture
+	if part_data and part_data.texture:
+		if sprite:
+			sprite.texture = part_data.texture
+		if outline_sprite:
+			outline_sprite.texture = part_data.texture
 
 func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
 	if held:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		picked_up.emit(self)
+
+func _on_mouse_entered() -> void:
+	mouse_over = true
+	_refresh_effects()
+
+func _on_mouse_exited() -> void:
+	mouse_over = false
+	_refresh_effects()
+
+# Laboratorio 12 — dos efectos visuales independientes, igual que en
+# Pizza Rush: el contorno aparece cuando el repuesto es interactuable
+# (todavía en la cinta, sin tomar) y el mouse está encima; el tembleque
+# se activa únicamente mientras el repuesto está siendo cargado
+# (held == true), representando que el jugador lo tiene en la mano.
+func _refresh_effects() -> void:
+	if not is_node_ready():
+		return
+	outline_sprite.visible = mouse_over and not held
+	if wobble_material:
+		sprite.material = wobble_material if held else null

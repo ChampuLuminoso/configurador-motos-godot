@@ -35,130 +35,161 @@ one_shot = false
 [node name="BasketMotor" parent="." instance=ExtResource("5")]
 position = Vector2(200, 560)
 zone_id = "motor"
-
-[node name="Titulo" parent="BasketMotor" index="2"]
-text = "Motor"
-
-[node name="Subtitulo" parent="BasketMotor" index="3"]
-text = "Filtro de aceite, bujía"
+title_text = "Motor"
+subtitle_text = "Filtro de aceite, bujía"
+accent_color = Color(0.95, 0.5, 0.15, 1)
 
 [node name="BasketTransmision" parent="." instance=ExtResource("5")]
 position = Vector2(576, 560)
 zone_id = "transmision"
-
-[node name="Titulo" parent="BasketTransmision" index="2"]
-text = "Transmisión"
-
-[node name="Subtitulo" parent="BasketTransmision" index="3"]
-text = "Piñón, cadena"
+title_text = "Transmisión"
+subtitle_text = "Piñón, cadena"
+accent_color = Color(0.35, 0.65, 1, 1)
 
 [node name="BasketDescarte" parent="." instance=ExtResource("5")]
 position = Vector2(952, 560)
 zone_id = "descarte"
-
-[node name="Titulo" parent="BasketDescarte" index="2"]
-text = "Descarte"
-
-[node name="Subtitulo" parent="BasketDescarte" index="3"]
-text = "Dañados y chatarra de taller"
+title_text = "Descarte"
+subtitle_text = "Dañados y chatarra"
+accent_color = Color(0.95, 0.35, 0.35, 1)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
-[node name="BtnVolver" parent="CanvasLayer" instance=ExtResource("2")]
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 180.0
-offset_bottom = 48.0
-text = "Salir del juego"
+[node name="TopBar" type="PanelContainer" parent="CanvasLayer"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 62.0
+grow_horizontal = 2
+theme_type_variation = &"HudPanel"
+
+[node name="HBox" type="HBoxContainer" parent="CanvasLayer/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="BtnVolver" parent="CanvasLayer/TopBar/HBox" instance=ExtResource("2")]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Salir"
 target_scene = "res://src/scenes/coupon_event/coupon_event.tscn"
 discard_previous = true
 
-[node name="Instrucciones" type="Label" parent="CanvasLayer"]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -460.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = 84.0
-theme_override_font_sizes/font_size = 14
-horizontal_alignment = 2
-autowrap_mode = 2
-text = "Haz clic en un repuesto de la cinta para tomarlo.
-Haz clic en la canasta correcta (abajo) para soltarlo."
-
-[node name="Marcador" type="Panel" parent="CanvasLayer"]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -220.0
-offset_top = 92.0
-offset_right = -16.0
-offset_bottom = 150.0
-grow_horizontal = 0
-
-[node name="MarcadorBox" type="VBoxContainer" parent="CanvasLayer/Marcador"]
-layout_mode = 0
-offset_left = 12.0
-offset_top = 8.0
-offset_right = 192.0
-offset_bottom = 50.0
+[node name="BloqueAciertos" type="VBoxContainer" parent="CanvasLayer/TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="AciertosLabel" type="Label" parent="CanvasLayer/Marcador/MarcadorBox"]
+[node name="FilaAciertos" type="HBoxContainer" parent="CanvasLayer/TopBar/HBox/BloqueAciertos"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "Aciertos: 0 / 10"
 
-[node name="ErroresLabel" type="Label" parent="CanvasLayer/Marcador/MarcadorBox"]
+[node name="TituloAciertos" type="Label" parent="CanvasLayer/TopBar/HBox/BloqueAciertos/FilaAciertos"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "Errores: 0 / 5"
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Aciertos"
 
-[node name="ResultPanel" type="Panel" parent="CanvasLayer"]
+[node name="AciertosLabel" type="Label" parent="CanvasLayer/TopBar/HBox/BloqueAciertos/FilaAciertos"]
+layout_mode = 2
+text = "0 / 10"
+horizontal_alignment = 2
+
+[node name="AciertosBar" type="ProgressBar" parent="CanvasLayer/TopBar/HBox/BloqueAciertos"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+max_value = 10.0
+show_percentage = false
+
+[node name="BloqueErrores" type="VBoxContainer" parent="CanvasLayer/TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="FilaErrores" type="HBoxContainer" parent="CanvasLayer/TopBar/HBox/BloqueErrores"]
+layout_mode = 2
+
+[node name="TituloErrores" type="Label" parent="CanvasLayer/TopBar/HBox/BloqueErrores/FilaErrores"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Errores"
+
+[node name="ErroresLabel" type="Label" parent="CanvasLayer/TopBar/HBox/BloqueErrores/FilaErrores"]
+layout_mode = 2
+text = "0 / 5"
+horizontal_alignment = 2
+
+[node name="ErroresBar" type="ProgressBar" parent="CanvasLayer/TopBar/HBox/BloqueErrores"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+theme_type_variation = &"DangerBar"
+max_value = 5.0
+show_percentage = false
+
+[node name="Pista" type="PanelContainer" parent="CanvasLayer"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -230.0
+offset_top = 76.0
+offset_right = 230.0
+offset_bottom = 112.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="PistaLabel" type="Label" parent="CanvasLayer/Pista"]
+layout_mode = 2
+text = "Haz clic en un repuesto de la cinta"
+horizontal_alignment = 1
+
+[node name="Velo" type="ColorRect" parent="CanvasLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="ResultPanel" type="PanelContainer" parent="CanvasLayer"]
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -80.0
-offset_right = 180.0
-offset_bottom = 80.0
+offset_left = -220.0
+offset_top = -125.0
+offset_right = 220.0
+offset_bottom = 125.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ResultLabel" type="Label" parent="CanvasLayer/ResultPanel"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.35
-anchor_right = 0.5
-anchor_bottom = 0.35
-offset_left = -160.0
-offset_top = -20.0
-offset_right = 160.0
-offset_bottom = 20.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="VBoxResult" type="VBoxContainer" parent="CanvasLayer/ResultPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ResultTitle" type="Label" parent="CanvasLayer/ResultPanel/VBoxResult"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 28
 text = "Resultado"
 horizontal_alignment = 1
+
+[node name="ResultLabel" type="Label" parent="CanvasLayer/ResultPanel/VBoxResult"]
+layout_mode = 2
+size_flags_vertical = 3
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="BtnResultVolver" parent="CanvasLayer/ResultPanel" instance=ExtResource("2")]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.7
-anchor_right = 0.5
-anchor_bottom = 0.7
-offset_left = -70.0
-offset_top = -16.0
-offset_right = 70.0
-offset_bottom = 16.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="BtnResultVolver" parent="CanvasLayer/ResultPanel/VBoxResult" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text = "Volver"
 target_scene = "res://src/scenes/coupon_event/coupon_event.tscn"
 discard_previous = true

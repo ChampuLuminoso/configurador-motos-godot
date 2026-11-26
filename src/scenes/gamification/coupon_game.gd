@@ -58,11 +58,16 @@ const PART_WEIGHT_OTHER: int = 1
 @onready var basket_motor: RepairBasket = $BasketMotor
 @onready var basket_transmision: RepairBasket = $BasketTransmision
 @onready var basket_descarte: RepairBasket = $BasketDescarte
-@onready var aciertos_label: Label = $CanvasLayer/Marcador/MarcadorBox/AciertosLabel
-@onready var errores_label: Label = $CanvasLayer/Marcador/MarcadorBox/ErroresLabel
+@onready var aciertos_label: Label = $CanvasLayer/TopBar/HBox/BloqueAciertos/FilaAciertos/AciertosLabel
+@onready var errores_label: Label = $CanvasLayer/TopBar/HBox/BloqueErrores/FilaErrores/ErroresLabel
+@onready var aciertos_bar: ProgressBar = $CanvasLayer/TopBar/HBox/BloqueAciertos/AciertosBar
+@onready var errores_bar: ProgressBar = $CanvasLayer/TopBar/HBox/BloqueErrores/ErroresBar
+@onready var pista_label: Label = $CanvasLayer/Pista/PistaLabel
+@onready var velo: ColorRect = $CanvasLayer/Velo
 @onready var result_panel: Control = $CanvasLayer/ResultPanel
-@onready var result_label: Label = $CanvasLayer/ResultPanel/ResultLabel
-@onready var btn_result_volver: Button = $CanvasLayer/ResultPanel/BtnResultVolver
+@onready var result_title: Label = $CanvasLayer/ResultPanel/VBoxResult/ResultTitle
+@onready var result_label: Label = $CanvasLayer/ResultPanel/VBoxResult/ResultLabel
+@onready var btn_result_volver: Button = $CanvasLayer/ResultPanel/VBoxResult/BtnResultVolver
 
 var current_state: GameState = GameState.PLAYING
 var aciertos: int = 0
@@ -76,6 +81,7 @@ func _ready() -> void:
 
 	_construir_pool_ponderado()
 	_actualizar_marcador()
+	_actualizar_pista()
 
 	spawn_timer.wait_time = spawn_interval
 	spawn_timer.timeout.connect(_on_spawn_timer_timeout)
@@ -127,6 +133,7 @@ func _on_part_picked_up(part: BeltPart) -> void:
 		return
 	held_part = part
 	part.held = true
+	_actualizar_pista()
 
 func _on_part_left_belt(part: BeltPart) -> void:
 	if current_state != GameState.PLAYING or part == held_part:
@@ -146,6 +153,8 @@ func _on_basket_clicked(zone_id: String) -> void:
 
 	held_part.queue_free()
 	held_part = null
+	_actualizar_pista()
+	_destellar_canasta(zone_id, zona_clic == zona_correcta)
 
 	if zona_clic == zona_correcta:
 		aciertos += 1
@@ -220,12 +229,16 @@ func _enter_won() -> void:
 	}
 	EventBus.coupon_obtained.emit(coupon)
 
-	result_label.text = "¡Repuestos bien clasificados! Cupón obtenido: $%d" % coupon_value
+	result_title.text = "¡Ganaste!"
+	result_label.text = "Repuestos bien clasificados.\nCupón obtenido: %s en compras desde %s." % [
+		_formatear_pesos(coupon_value), _formatear_pesos(coupon_minimum_value)
+	]
 	_reproducir_animacion_resultado()
 
 func _enter_lost() -> void:
 	_detener_minijuego()
-	result_label.text = "Se te acumularon demasiados repuestos mal clasificados o perdidos en la cinta."
+	result_title.text = "Se acabó el turno"
+	result_label.text = "Se acumularon demasiados repuestos mal clasificados o perdidos en la cinta. ¡Inténtalo de nuevo!"
 	_reproducir_animacion_resultado()
 
 func _detener_minijuego() -> void:
@@ -241,6 +254,8 @@ func _detener_minijuego() -> void:
 # ---------------------------------------------------------------------------
 
 func _reproducir_animacion_resultado() -> void:
+	pista_label.get_parent().hide()
+	velo.show()
 	result_panel.pivot_offset = result_panel.size / 2.0
 	result_panel.scale = Vector2(0.3, 0.3)
 	result_panel.modulate.a = 0.0
@@ -263,5 +278,34 @@ func _on_result_animation_finished() -> void:
 # ---------------------------------------------------------------------------
 
 func _actualizar_marcador() -> void:
-	aciertos_label.text = "Aciertos: %d / %d" % [aciertos, target_aciertos]
-	errores_label.text = "Errores: %d / %d" % [errores, max_errores]
+	aciertos_label.text = "%d / %d" % [aciertos, target_aciertos]
+	errores_label.text = "%d / %d" % [errores, max_errores]
+	aciertos_bar.max_value = target_aciertos
+	aciertos_bar.value = aciertos
+	errores_bar.max_value = max_errores
+	errores_bar.value = errores
+
+# Una sola pista en pantalla, que cambia según lo que el jugador debe
+# hacer ahora (en vez de un párrafo fijo de instrucciones).
+func _actualizar_pista() -> void:
+	if held_part == null:
+		pista_label.text = "Haz clic en un repuesto de la cinta"
+	else:
+		pista_label.text = "Ahora haz clic en la canasta correcta"
+
+func _destellar_canasta(zone_id: String, acierto: bool) -> void:
+	for basket: RepairBasket in [basket_motor, basket_transmision, basket_descarte]:
+		if basket.zone_id == zone_id:
+			basket.flash(acierto)
+
+# 50000 -> "$50.000"
+func _formatear_pesos(valor: int) -> String:
+	var digitos: String = str(valor)
+	var resultado: String = ""
+	var contador: int = 0
+	for i in range(digitos.length() - 1, -1, -1):
+		if contador > 0 and contador % 3 == 0:
+			resultado = "." + resultado
+		resultado = digitos[i] + resultado
+		contador += 1
+	return "$" + resultado
