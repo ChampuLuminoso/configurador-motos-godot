@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://src/scenes/configurator/configurator_panel.gd" id="1"]
 [ext_resource type="PackedScene" path="res://src/components/navigation/button_nav.tscn" id="2"]
-[ext_resource type="Texture2D" path="res://src/assets/textures/moto/moto_base.png" id="3"]
 [ext_resource type="Script" path="res://src/scenes/wheels/wheel_composition.gd" id="4"]
 [ext_resource type="Texture2D" path="res://src/assets/textures/rines/rin_radios_negro.png" id="5"]
 
@@ -55,19 +54,28 @@ text = "Color"
 
 [node name="GridColores" type="GridContainer" parent="HBoxMain/SidebarScroll/PanelSidebar"]
 layout_mode = 2
-columns = 1
+theme_override_constants/h_separation = 14
+columns = 3
 
 [node name="BtnColorNegro" type="Button" parent="HBoxMain/SidebarScroll/PanelSidebar/GridColores"]
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
-text = "Negro"
+tooltip_text = "Negro"
 
 [node name="BtnColorRojo" type="Button" parent="HBoxMain/SidebarScroll/PanelSidebar/GridColores"]
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
-text = "Rojo"
+tooltip_text = "Rojo"
 
 [node name="BtnColorAzul" type="Button" parent="HBoxMain/SidebarScroll/PanelSidebar/GridColores"]
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
-text = "Azul"
+tooltip_text = "Azul"
+
+[node name="LblColorActual" type="Label" parent="HBoxMain/SidebarScroll/PanelSidebar"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Color: sin seleccionar"
 
 [node name="Sep1" type="HSeparator" parent="HBoxMain/SidebarScroll/PanelSidebar"]
 layout_mode = 2
@@ -119,6 +127,36 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
+[node name="SelectorMoto" type="HBoxContainer" parent="HBoxMain/PanelVista"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_right = 200.0
+offset_bottom = 38.0
+grow_horizontal = 2
+
+[node name="BtnMotoAnterior" type="Button" parent="HBoxMain/PanelVista/SelectorMoto"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+tooltip_text = "Moto anterior"
+text = "<"
+
+[node name="LblMotoNombre" type="Label" parent="HBoxMain/PanelVista/SelectorMoto"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeadingLabel"
+text = "Honda CB125F"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnMotoSiguiente" type="Button" parent="HBoxMain/PanelVista/SelectorMoto"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+tooltip_text = "Moto siguiente"
+text = ">"
+
 [node name="VistaMoto" type="TextureRect" parent="HBoxMain/PanelVista"]
 layout_mode = 1
 anchors_preset = 8
@@ -126,13 +164,12 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -150.0
-offset_right = 180.0
-offset_bottom = 90.0
+offset_left = -330.0
+offset_top = -226.0
+offset_right = 330.0
+offset_bottom = 74.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 5
 
@@ -144,9 +181,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -70.0
-offset_top = 104.0
+offset_top = 82.0
 offset_right = 70.0
-offset_bottom = 136.0
+offset_bottom = 114.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "Voltear vista"

@@ -8,13 +8,13 @@
 # ---------------------------------------------------------------------------
 extends Control
 
-# La imagen de la moto es UNA sola (ya en escala de grises, con el
-# contorno en negro) y se "pinta" con un tinte multiplicativo distinto
-# según el color elegido. Así no necesitas una foto por cada color.
-const COLOR_TINTS: Dictionary = {
+# Cada moto del catálogo (MotoData) trae una foto por color, así que ya
+# no se pinta una imagen base con un tinte: al elegir un color se cambia
+# la foto. Estos son solo los colores de los círculos de los botones.
+const COLOR_SWATCHES: Dictionary = {
 	"Negro": Color("1a1a1a"),
-	"Rojo": Color("c0392b"),
-	"Azul": Color("2980b9"),
+	"Rojo": Color("d62828"),
+	"Azul": Color("1d4ed8"),
 }
 
 @onready var btn_color_negro: Button = $HBoxMain/SidebarScroll/PanelSidebar/GridColores/BtnColorNegro
@@ -33,6 +33,12 @@ const COLOR_TINTS: Dictionary = {
 @onready var vista_moto: TextureRect = $HBoxMain/PanelVista/VistaMoto
 @onready var lbl_placeholder: Label = $HBoxMain/PanelVista/VistaMoto/LblPlaceholder
 @onready var btn_voltear: Button = $HBoxMain/PanelVista/BtnVoltear
+@onready var selector_moto: HBoxContainer = $HBoxMain/PanelVista/SelectorMoto
+@onready var btn_moto_anterior: Button = $HBoxMain/PanelVista/SelectorMoto/BtnMotoAnterior
+@onready var btn_moto_siguiente: Button = $HBoxMain/PanelVista/SelectorMoto/BtnMotoSiguiente
+@onready var lbl_moto_nombre: Label = $HBoxMain/PanelVista/SelectorMoto/LblMotoNombre
+@onready var lbl_color_actual: Label = $HBoxMain/SidebarScroll/PanelSidebar/LblColorActual
+@onready var lbl_teclas: Label = $LblTeclas
 @onready var lbl_total: Label = $BarraInferior/LblTotal
 @onready var lbl_zona_activa: Label = $LblZonaActiva
 
@@ -47,6 +53,16 @@ func _ready() -> void:
 	btn_escape.toggled.connect(_on_accessory_button_toggled.bind("Escape Deportivo"))
 
 	btn_voltear.pressed.connect(_on_btn_voltear_pressed)
+
+	# Selector de moto: las flechas solo aparecen si el catálogo tiene
+	# más de una moto.
+	btn_moto_anterior.pressed.connect(_cambiar_moto.bind(-1))
+	btn_moto_siguiente.pressed.connect(_cambiar_moto.bind(1))
+	var hay_varias_motos: bool = GlobalManager.moto_database.motos.size() > 1
+	btn_moto_anterior.visible = hay_varias_motos
+	btn_moto_siguiente.visible = hay_varias_motos
+	if hay_varias_motos:
+		lbl_teclas.text = "1-3 color · 4-6 accesorios · flechas moto"
 
 	# Laboratorio 9 — un botón por cada rin del catálogo, generado
 	# automáticamente. Agregar un rin nuevo a rim_database.tres no
@@ -74,6 +90,7 @@ func _ready() -> void:
 
 	# Escuchas lo que GlobalManager decide, sin llamarlo directamente.
 	EventBus.color_changed.connect(_on_color_changed)
+	EventBus.moto_changed.connect(_on_moto_changed)
 	EventBus.total_changed.connect(_on_total_changed)
 
 	_restaurar_estado_actual()
@@ -100,6 +117,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_alternar_accesorio_por_teclado(btn_escape, "Escape Deportivo")
 		KEY_7:
 			_on_btn_voltear_pressed()
+		KEY_LEFT:
+			_cambiar_moto(-1)
+		KEY_RIGHT:
+			_cambiar_moto(1)
 
 func _alternar_accesorio_por_teclado(boton: Button, nombre_accesorio: String) -> void:
 	boton.button_pressed = not boton.button_pressed
@@ -144,11 +165,79 @@ func _on_accessory_button_toggled(activado: bool, nombre_accesorio: String) -> v
 func _on_color_changed(nombre_color: String) -> void:
 	_mostrar_imagen_color(nombre_color)
 
-## Aplica el tinte correspondiente sobre la imagen base de la moto.
-func _mostrar_imagen_color(nombre_color: String) -> void:
-	if not COLOR_TINTS.has(nombre_color):
+func _on_moto_changed(_moto_id: String) -> void:
+	_mostrar_imagen_color(GlobalManager.color_actual)
+
+## Pasa a la moto anterior (-1) o siguiente (+1) del catálogo, dando la
+## vuelta al llegar al final. Solo avisa: GlobalManager confirma con
+## moto_changed y esta pantalla se actualiza en _on_moto_changed.
+func _cambiar_moto(paso: int) -> void:
+	var motos: Array[MotoData] = GlobalManager.moto_database.motos
+	if motos.size() < 2:
 		return
-	vista_moto.modulate = COLOR_TINTS[nombre_color]
+	var indice: int = 0
+	for i: int in range(motos.size()):
+		if motos[i].id == GlobalManager.moto_actual_id:
+			indice = i
+			break
+	var nuevo: int = posmod(indice + paso, motos.size())
+	EventBus.moto_selected.emit(motos[nuevo].id)
+
+## Muestra la foto de la moto actual en el color elegido. Si todavía no
+## se ha elegido color (o esa moto no lo tiene), muestra "Negro", o el
+## primero que tenga.
+func _mostrar_imagen_color(nombre_color: String) -> void:
+	var moto: MotoData = GlobalManager.get_moto_actual()
+	if moto == null:
+		return
+
+	var color_mostrado: String = nombre_color
+	if not moto.has_color(color_mostrado):
+		var colores: Array[String] = moto.get_colors()
+		color_mostrado = "Negro" if moto.has_color("Negro") else (colores[0] if not colores.is_empty() else "")
+
+	var textura: Texture2D = moto.get_texture_for(color_mostrado)
+	if textura != vista_moto.texture:
+		vista_moto.texture = textura
+		vista_moto.modulate = Color(1, 1, 1, 0.0)
+		var tween: Tween = create_tween()
+		tween.tween_property(vista_moto, "modulate", Color.WHITE, 0.15)
+
+	lbl_moto_nombre.text = moto.display_name
+	if GlobalManager.color_actual == "Sin seleccionar":
+		lbl_color_actual.text = "Color: sin seleccionar"
+	else:
+		lbl_color_actual.text = "Color: %s" % GlobalManager.color_actual
+	_actualizar_botones_color(moto)
+
+## Los botones de color son círculos del color que representan. El
+## elegido se marca con un borde naranja más grueso, y se ocultan los
+## colores que la moto actual no tenga.
+func _actualizar_botones_color(moto: MotoData) -> void:
+	for par: Dictionary in [
+		{"nombre": "Negro", "boton": btn_color_negro},
+		{"nombre": "Rojo", "boton": btn_color_rojo},
+		{"nombre": "Azul", "boton": btn_color_azul},
+	]:
+		var nombre: String = par["nombre"]
+		var boton: Button = par["boton"]
+		boton.visible = moto.has_color(nombre)
+		_estilizar_boton_color(boton, COLOR_SWATCHES[nombre], GlobalManager.color_actual == nombre)
+
+func _estilizar_boton_color(boton: Button, color: Color, seleccionado: bool) -> void:
+	var normal: StyleBoxFlat = StyleBoxFlat.new()
+	normal.bg_color = color
+	normal.set_corner_radius_all(24)
+	normal.set_border_width_all(4 if seleccionado else 2)
+	normal.border_color = Color(1.0, 0.6, 0.2) if seleccionado else Color(1, 1, 1, 0.35)
+
+	var hover: StyleBoxFlat = normal.duplicate() as StyleBoxFlat
+	hover.border_color = Color(1.0, 0.75, 0.4)
+	hover.set_border_width_all(4)
+
+	for nombre_estilo: String in ["normal", "pressed", "focus", "disabled"]:
+		boton.add_theme_stylebox_override(nombre_estilo, normal)
+	boton.add_theme_stylebox_override("hover", hover)
 
 ## "Espejo" horizontal: no es un giro 3D real, pero deja ver la moto
 ## mirando hacia el otro lado con una sola imagen.

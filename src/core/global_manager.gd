@@ -10,6 +10,11 @@ var precios_accesorios: Dictionary = {
 	"Escape Deportivo": 450000,
 }
 
+# Catálogo de motos (mismo patrón que los rines): la pantalla recorre
+# moto_database.motos, así que agregar una moto es agregar un recurso.
+var moto_database: MotoDatabase = preload("res://src/data/moto_database.tres")
+var moto_actual_id: String = ""
+
 var color_actual: String = "Sin seleccionar"
 var accesorios_activos: Array[String] = []
 var precio_total: int = 0
@@ -40,7 +45,31 @@ func _ready() -> void:
 	EventBus.accessory_toggled.connect(_on_accessory_toggled)
 	EventBus.coupon_obtained.connect(_on_coupon_obtained)
 	EventBus.rim_selected.connect(_on_rim_selected)
+	EventBus.moto_selected.connect(_on_moto_selected)
 	load_estado()
+	_asegurar_moto_valida()
+
+# --- Catálogo de motos ---
+
+func get_moto_actual() -> MotoData:
+	return moto_database.find_by_id(moto_actual_id)
+
+func _on_moto_selected(moto_id: String) -> void:
+	if moto_database.find_by_id(moto_id) == null:
+		push_warning("GlobalManager: moto desconocida -> %s" % moto_id)
+		return
+	moto_actual_id = moto_id
+	EventBus.moto_changed.emit(moto_actual_id)
+	save_estado()
+
+# Si no hay moto elegida (primera vez) o la guardada ya no existe en el
+# catálogo, se usa la primera del catálogo.
+func _asegurar_moto_valida() -> void:
+	if moto_database.find_by_id(moto_actual_id) != null:
+		return
+	if moto_database.motos.is_empty():
+		return
+	moto_actual_id = moto_database.motos[0].id
 
 func _on_color_selected(color_name: String) -> void:
 	color_actual = color_name
@@ -142,6 +171,7 @@ func save_estado() -> void:
 	var data: Dictionary = {
 		"coupons": coupons,
 		"configuracion": {
+			"moto_actual_id": moto_actual_id,
 			"color_actual": color_actual,
 			"accesorios_activos": accesorios_activos,
 			"moto_rines": moto_rines,
@@ -177,6 +207,9 @@ func load_estado() -> void:
 
 	if parsed.has("configuracion") and typeof(parsed["configuracion"]) == TYPE_DICTIONARY:
 		var config: Dictionary = parsed["configuracion"]
+
+		if config.has("moto_actual_id") and typeof(config["moto_actual_id"]) == TYPE_STRING:
+			moto_actual_id = config["moto_actual_id"]
 
 		if config.has("color_actual") and typeof(config["color_actual"]) == TYPE_STRING:
 			color_actual = config["color_actual"]

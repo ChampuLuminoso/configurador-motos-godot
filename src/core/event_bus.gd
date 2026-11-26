@@ -36,3 +36,8 @@ signal rim_selected(rim_id: String, wheel: String)
 # GlobalManager te devuelve el total ya recalculado incluyendo los
 # rines elegidos.
 signal rim_total_changed(new_total: int)
+
+# Catálogo de motos — avisas que elegiste una moto del catálogo, y
+# GlobalManager te devuelve la moto ya confirmada.
+signal moto_selected(moto_id: String)
+signal moto_changed(moto_id: String)

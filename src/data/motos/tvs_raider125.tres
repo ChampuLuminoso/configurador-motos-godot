@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MotoData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/moto_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://src/assets/textures/moto/tvs_raider125_negro.png" id="2"]
+[ext_resource type="Texture2D" path="res://src/assets/textures/moto/tvs_raider125_rojo.png" id="3"]
+[ext_resource type="Texture2D" path="res://src/assets/textures/moto/tvs_raider125_azul.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = "tvs_raider125"
+display_name = "TVS Raider 125"
+brand = "TVS"
+textures_by_color = {
+"Negro": ExtResource("2"),
+"Rojo": ExtResource("3"),
+"Azul": ExtResource("4")
+}

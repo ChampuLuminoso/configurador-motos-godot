@@ -57,13 +57,17 @@ func _update_invoice() -> void:
 
 	var subtotal: int = GlobalManager.precio_total + GlobalManager.moto_rines_total
 
+	var moto: MotoData = GlobalManager.get_moto_actual()
+	var nombre_moto: String = moto.display_name if moto != null else "(sin moto)"
+
 	lbl_subtotal.text = (
-		"COLOR ELEGIDO: %s\n"
+		"MOTO: %s\n"
+		+ "COLOR ELEGIDO: %s\n"
 		+ "%s"
 		+ "%s"
 		+ "--------------------------------\n"
 		+ "Subtotal: $%d"
-	) % [color_actual, detalle_items, detalle_rines, subtotal]
+	) % [nombre_moto, color_actual, detalle_items, detalle_rines, subtotal]
 
 	applied_coupon = GlobalManager.get_best_coupon(subtotal)
 

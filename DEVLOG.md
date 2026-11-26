@@ -622,3 +622,34 @@ de las canastas y el HUD se leían mal, y el HUD estaba sobrecargado
 
 Sin ejecutar en un editor de Godot real. Pendiente de revisar visualmente
 (sobre todo posiciones y tamaños) y ajustar a gusto.
+
+## [2026-11-26] - Catálogo de motos reales (Honda CB125F y TVS Raider 125)
+
+Antes la moto era un ícono en escala de grises al que se le aplicaba un
+tinte según el color. Ahora cada moto tiene una foto real por color y el
+cliente puede elegir entre varias motos.
+
+- `src/data/moto_data.gd` y `moto_database.gd` (nuevos): mismo patrón de
+  Resource que los rines. `MotoData` guarda el nombre y un diccionario
+  color -> foto (`textures_by_color`). Agregar una moto = crear un `.tres`
+  en `src/data/motos/` y sumarlo a `moto_database.tres`.
+- `honda_cb125f.tres` y `tvs_raider125.tres`: Negro, Rojo y Azul cada una.
+  Las fotos se recortaron (fondo transparente) y se encuadraron igual para
+  que no "salten" al cambiar de color
+  (`src/assets/textures/moto/*.png`).
+- `GlobalManager`: `moto_actual_id`, `get_moto_actual()` y manejo de
+  `EventBus.moto_selected` / `moto_changed`. La moto elegida se guarda en
+  el mismo `save_data.json` (ver ADR-009).
+- Configurador: la foto cambia al elegir color; los botones de color son
+  círculos del color (el elegido con borde naranja); flechas (o teclas
+  izquierda/derecha) para cambiar de moto; la vista de la moto es más
+  grande. La factura ahora muestra también la moto elegida.
+- `tests/test_moto_data.gd`: pruebas del catálogo.
+
+### Estado Final
+
+Sin ejecutar en un editor de Godot real. Pendiente: abrir el proyecto
+(Godot importa las imágenes nuevas la primera vez), revisar el encuadre
+de la moto y que el selector funcione. La foto azul de la Honda tiene una
+perspectiva un poco distinta a las otras dos. `moto_base.png` (el ícono
+anterior) ya no se usa y se puede borrar.
