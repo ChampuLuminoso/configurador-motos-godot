@@ -41,6 +41,10 @@ const CURSOR_TEXTURE: Texture2D = preload("res://src/assets/ui/cursor/cursor_chi
 # esquina del dibujo ni debajo de los pies.
 const CURSOR_HOTSPOT: Vector2 = Vector2(36, 6)
 
+# Efectos de sonido: acierto al clasificar bien, error al fallar o perder pieza.
+const SFX_ACIERTO: AudioStream = preload("res://src/assets/audio/sfx/acierto.wav")
+const SFX_ERROR: AudioStream = preload("res://src/assets/audio/sfx/error.wav")
+
 const PART_WEIGHT_GOOD: int = 3
 const PART_WEIGHT_OTHER: int = 1
 
@@ -78,8 +82,11 @@ var aciertos: int = 0
 var errores: int = 0
 var weighted_parts: Array[PartData] = []
 var held_part: BeltPart = null
+var sfx_player: AudioStreamPlayer
 
 func _ready() -> void:
+	sfx_player = AudioStreamPlayer.new()
+	add_child(sfx_player)
 	get_viewport().physics_object_picking = true
 	Input.set_custom_mouse_cursor(CURSOR_TEXTURE, Input.CURSOR_ARROW, CURSOR_HOTSPOT)
 
@@ -144,6 +151,7 @@ func _on_part_left_belt(part: BeltPart) -> void:
 		return
 	errores += 1
 	_sacudir_camara(8.0)
+	_reproducir_sfx(SFX_ERROR)
 	_actualizar_marcador()
 	if errores >= max_errores:
 		change_state(GameState.LOST)
@@ -315,7 +323,12 @@ func _sacudir_camara(intensidad: float, duracion: float = 0.3) -> void:
 		tween.tween_property(camera, "offset", destino, duracion / float(pasos))
 	tween.tween_property(camera, "offset", Vector2.ZERO, 0.05)
 
+func _reproducir_sfx(sonido: AudioStream) -> void:
+	sfx_player.stream = sonido
+	sfx_player.play()
+
 func _destellar_canasta(zone_id: String, acierto: bool) -> void:
+	_reproducir_sfx(SFX_ACIERTO if acierto else SFX_ERROR)
 	for basket: RepairBasket in [basket_motor, basket_transmision, basket_descarte]:
 		if basket.zone_id == zone_id:
 			basket.flash(acierto)

@@ -672,3 +672,7 @@ anterior) ya no se usa y se puede borrar.
 Sin ejecutar en un editor de Godot real. Pendiente de verificar la
 sacudida en el editor y volver a exportar (`build/web` es del 30 de octubre
 y no incluye los cambios posteriores).
+
+## [2026-11-27] - Efectos de sonido del minijuego
+- Se agregan `acierto.wav` (dos notas ascendentes) y `error.wav` (zumbido grave) en `src/assets/audio/sfx/`.
+- `coupon_game.gd` crea un `AudioStreamPlayer` y lo reproduce al clasificar un repuesto (acierto/error) y cuando un repuesto se pierde en la cinta.
