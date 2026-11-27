@@ -58,6 +58,10 @@ const PART_WEIGHT_OTHER: int = 1
 @onready var basket_motor: RepairBasket = $BasketMotor
 @onready var basket_transmision: RepairBasket = $BasketTransmision
 @onready var basket_descarte: RepairBasket = $BasketDescarte
+# Laboratorio de cámaras — Camera2D fija en la esquina superior izquierda
+# (anchor_mode = 0), así la vista no cambia; solo se mueve su "offset" para
+# sacudir la pantalla cuando el jugador se equivoca (_sacudir_camara).
+@onready var camera: Camera2D = $Camera
 @onready var aciertos_label: Label = $CanvasLayer/TopBar/HBox/BloqueAciertos/FilaAciertos/AciertosLabel
 @onready var errores_label: Label = $CanvasLayer/TopBar/HBox/BloqueErrores/FilaErrores/ErroresLabel
 @onready var aciertos_bar: ProgressBar = $CanvasLayer/TopBar/HBox/BloqueAciertos/AciertosBar
@@ -139,6 +143,7 @@ func _on_part_left_belt(part: BeltPart) -> void:
 	if current_state != GameState.PLAYING or part == held_part:
 		return
 	errores += 1
+	_sacudir_camara(8.0)
 	_actualizar_marcador()
 	if errores >= max_errores:
 		change_state(GameState.LOST)
@@ -163,6 +168,7 @@ func _on_basket_clicked(zone_id: String) -> void:
 			change_state(GameState.WON)
 	else:
 		errores += 1
+		_sacudir_camara(12.0)
 		_actualizar_marcador()
 		if errores >= max_errores:
 			change_state(GameState.LOST)
@@ -292,6 +298,22 @@ func _actualizar_pista() -> void:
 		pista_label.text = "Haz clic en un repuesto de la cinta"
 	else:
 		pista_label.text = "Ahora haz clic en la canasta correcta"
+
+# Sacudida de cámara: mueve el offset de la Camera2D a posiciones
+# aleatorias cada vez más pequeñas y vuelve a (0, 0). Es un efecto
+# puramente visual: no cambia la lógica ni las colisiones del juego.
+func _sacudir_camara(intensidad: float, duracion: float = 0.3) -> void:
+	if camera == null:
+		return
+	var pasos: int = 6
+	var tween: Tween = create_tween()
+	for i: int in range(pasos):
+		var magnitud: float = intensidad * (1.0 - float(i) / float(pasos))
+		var destino: Vector2 = Vector2(
+			randf_range(-magnitud, magnitud), randf_range(-magnitud, magnitud)
+		)
+		tween.tween_property(camera, "offset", destino, duracion / float(pasos))
+	tween.tween_property(camera, "offset", Vector2.ZERO, 0.05)
 
 func _destellar_canasta(zone_id: String, acierto: bool) -> void:
 	for basket: RepairBasket in [basket_motor, basket_transmision, basket_descarte]:

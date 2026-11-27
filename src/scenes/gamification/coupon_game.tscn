@@ -16,6 +16,9 @@ spawn_interval = 1.4
 belt_speed = 140.0
 belt_y = 214.0
 
+[node name="Camera" type="Camera2D" parent="."]
+anchor_mode = 0
+
 [node name="Fondo" type="Sprite2D" parent="."]
 z_index = -2
 position = Vector2(576, 324)

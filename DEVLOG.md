@@ -653,3 +653,22 @@ Sin ejecutar en un editor de Godot real. Pendiente: abrir el proyecto
 de la moto y que el selector funcione. La foto azul de la Honda tiene una
 perspectiva un poco distinta a las otras dos. `moto_base.png` (el ícono
 anterior) ya no se usa y se puede borrar.
+
+## [2026-11-27] - Cámara con sacudida y preparación para exportar a Android
+
+- `coupon_game.tscn`: se agrega un nodo `Camera2D` (`anchor_mode = 0`, es
+  decir, fijo en la esquina superior izquierda) que no cambia la vista del
+  minijuego.
+- `coupon_game.gd`: `_sacudir_camara()` mueve el `offset` de la cámara con
+  un `Tween` (posiciones aleatorias cada vez menores y regreso a cero) al
+  fallar: repuesto en la canasta equivocada o repuesto que se pierde por el
+  final de la cinta. El HUD (`CanvasLayer`) no se sacude, solo el taller.
+- `project.godot`: se activa `rendering/textures/vram_compression/import_etc2_astc`
+  (paso "MUY IMPORTANTE" de la guía de exportación a Android) para que las
+  texturas se vean bien en celulares. El renderer ya era GL Compatibility.
+
+### Estado Final
+
+Sin ejecutar en un editor de Godot real. Pendiente de verificar la
+sacudida en el editor y volver a exportar (`build/web` es del 30 de octubre
+y no incluye los cambios posteriores).
